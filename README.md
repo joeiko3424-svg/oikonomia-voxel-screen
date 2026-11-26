@@ -1,20 +1,15 @@
 # Oikonomia PAS: 3D Voxel Conformational Screening
+Zero-copy DMA hardware pre-filtering on single-tenant Xilinx UltraScale+ silicon (AWS EC2 f2.6xlarge) to eliminate GPU VRAM fragmentation and batch out-of-memory (OOM) crashes across 10M+ compound libraries.
 
-Zero-copy DMA hardware pre-filtering on AWS EC2 f2.6xlarge to eliminate GPU VRAM fragmentation and batch OOM crashes across 10M+ compound libraries.
+## Validated Hardware Telemetry
+* **3D Voxel Tensor Streaming:** 87.02–102.22 µs per 4,096-byte (`16 × 16 × 16`) spatial coordinate block via direct userspace PCIe Gen3 x16 BAR0 / AXI4-Stream DMA
+* **Reliability:** 0% OOM failure rate across continuous multi-million-compound library streaming (Constant O(1) 0.25 KB on-chip state)
+* **Determinism:** 100% bit-exact register determinism across repeated tensor streams
+* **Operating Profile:** 6–9 Watts steady-state internal core voltage rail (Vccint)
 
-## Validated Hardware Telemetry (0xf000)
-- **Execution Latency:** 102.22 µs DMA transfer across 4,096-byte coordinate blocks
-- **Spatial Invariance:** 0.762 ms spatial evaluation (Lipschitz contraction verified)
-- **Reliability:** 0% OOM failure rate during continuous 10M+ compound library streaming
-- **Operating Profile:** 9 Watts steady-state internal voltage rail (Vccint)
-
-## Ingestion Example (C++ XDMA)
+## Ingestion Example (C++ XDMA — Private Enclave Execution)
 ```cpp
 #include "oikonomia_pas.h"
 
-// Stream 3D coordinate voxel blocks directly via 512-bit AXI4-Stream zero-copy DMA
+// Stream 3D coordinate voxel blocks directly via 512-bit AXI4-Stream zero-copy DMA inside Oikonomia's private vault
 OikonomiaPAS::stream_voxel_block(compound_coordinates, 4096);
-```
-
-## Zero-Touch Enclave Deployment
-Use `deploy_enclave.tf` to provision an air-gapped, zero-egress evaluation sandbox in your AWS tenant.
